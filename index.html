@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rutas Migratorias Laborales - Gulf Labor</title>
+<style>
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(120deg, #f0f9ff, #e6f7ff);
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+header {
+  background: linear-gradient(90deg, #007f8a, #00bfa5);
+  color: white;
+  padding: 25px 15px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+header h1 {
+  font-size: 2.2em;
+  margin: 0;
+  letter-spacing: 1px;
+}
+header p {
+  font-size: 1.1em;
+  margin-top: 5px;
+  font-style: italic;
+}
+.main {
+  display: flex;
+  max-width: 1200px;
+  margin: 25px auto;
+  gap: 20px;
+}
+.panel {
+  flex: 1;
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  min-width: 320px;
+}
+label {
+  display: block;
+  margin: 15px 0 8px;
+  font-weight: bold;
+  color: #007f8a;
+}
+select, button {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1em;
+  transition: all 0.3s;
+}
+select:hover {
+  border-color: #007f8a;
+  box-shadow: 0 0 5px rgba(0,127,138,0.3);
+}
+button {
+  background: #00bfa5;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+}
+button:hover {
+  background: #007f8a;
+  box-shadow: 0 5px 15px rgba(0,127,138,0.4);
+}
+#map-container {
+  flex: 2;
+  height: 600px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+#map {
+  width: 100%;
+  height: 100%;
+}
+.result {
+  margin-top: 20px;
+  background: #e0f7fa;
+  padding: 20px;
+  border-radius: 12px;
+  border-left: 6px solid #007f8a;
+  font-size: 0.95em;
+  line-height: 1.5em;
+}
+.result h3 {
+  color: #004d4d;
+  margin-bottom: 10px;
+}
+.note {
+  margin-top: 25px;
+  font-size: 0.9em;
+  color: #555;
+  text-align: center;
+}
+.info-extra {
+  margin-top: 15px;
+  background: #b2dfdb;
+  padding: 15px;
+  border-radius: 10px;
+  color: #004d4d;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+}
+.transport span {
+  margin-right: 8px;
+  font-size: 1.1em;
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+<header>
+  <h1>Rutas Migratorias Laborales</h1>
+  <p>Explora los principales trayectos históricos hacia los países del Golfo</p>
+</header>
+
+<div class="main">
+  <div class="panel">
+    <label for="route">Selecciona una ruta migratoria:</label>
+    <select id="route">
+      <option value="">-- Selecciona una ruta --</option>
+      <option value="karachi-dubai">Karachi → Dubái (Pakistán a EAU)</option>
+      <option value="mumbai-doha">Mumbai → Doha (India a Catar)</option>
+      <option value="dhaka-abu_dhabi">Daca → Abu Dabi (Bangladés a EAU)</option>
+      <option value="colombo-kuwait">Colombo → Kuwait (Sri Lanka a Kuwait)</option>
+      <option value="kathmandu-riyadh">Katmandú → Riad (Nepal a Arabia Saudita)</option>
+      <option value="addis_ababa-dubai">Addis Abeba → Dubái (Etiopía a EAU)</option>
+    </select>
+    <button onclick="selectRoute()">Mostrar info</button>
+    <div class="result" id="result" style="display:none;"></div>
+    <p class="note">
+      Estas rutas representan los desplazamientos más frecuentes de trabajadores migrantes desde Asia y África hacia el Golfo Pérsico.
+    </p>
+  </div>
+
+  <div id="map-container"><div id="map"></div></div>
+</div>
+
+<script>
+var map = L.map('map').setView([25.276987, 55.296249], 5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+const routes = {
+  "karachi-dubai": {
+    origin: [24.8607, 67.0011],
+    destination: [25.276987, 55.296249],
+    label: "Karachi (Pakistán) → Dubái (EAU)",
+    info: `<div class="info-extra"><strong>Contexto histórico:</strong> Desde los años 70, miles de pakistaníes migraron a Dubái.<br><strong>Población migrante:</strong> >15% de Dubái.<br><strong>Sector laboral:</strong> Construcción, transporte, servicios portuarios.<br><div class="transport"><span>🚶</span>Caminando, <span>⛴️</span>Barco, <span>✈️</span>Avión</div></div>`
+  },
+  "mumbai-doha": {
+    origin: [19.0760, 72.8777],
+    destination: [25.2854, 51.5310],
+    label: "Mumbai (India) → Doha (Catar)",
+    info: `<div class="info-extra"><strong>Contexto histórico:</strong> Migración creciente con infraestructura.<br><strong>Población migrante:</strong> >20% Catar.<br><strong>Sector laboral:</strong> Construcción, servicios, ingeniería.<br><div class="transport"><span>🚶</span>Caminando, <span>⛴️</span>Barco, <span>✈️</span>Avión</div></div>`
+  },
+  "dhaka-abu_dhabi": {
+    origin: [23.8103, 90.4125],
+    destination: [24.4539, 54.3773],
+    label: "Daca (Bangladés) → Abu Dabi (EAU)",
+    info: `<div class="info-extra"><strong>Contexto histórico:</strong> Migración masiva desde los 80.<br><strong>Población migrante:</strong> >1 millón.<br><strong>Sector laboral:</strong> Limpieza, seguridad, servicios domésticos.<br><div class="transport"><span>🚶</span>Caminando, <span>⛴️</span>Barco, <span>✈️</span>Avión</div></div>`
+  },
+  "colombo-kuwait": {
+    origin: [6.9271, 79.8612],
+    destination: [29.3759, 47.9774],
+    label: "Colombo (Sri Lanka) → Kuwait",
+    info: `<div class="info-extra"><strong>Contexto histórico:</strong> Migración femenina para trabajo doméstico.<br><strong>Sector laboral:</strong> Servicios domésticos y hotelería.<br><strong>Riesgos:</strong> Jornada larga, baja protección laboral.<br><div class="transport"><span>🚶</span>Caminando, <span>⛴️</span>Barco, <span>✈️</span>Avión</div></div>`
+  },
+  "kathmandu-riyadh": {
+    origin: [27.7172, 85.3240],
+    destination: [24.7136, 46.6753],
+    label: "Katmandú (Nepal) → Riad (Arabia Saudita)",
+    info: `<div class="info-extra"><strong>Contexto histórico:</strong> Migración nepalí con desarrollo petrolero.<br><strong>Población migrante:</strong> Arabia Saudita >10 millones.<br><strong>Sector laboral:</strong> Construcción, limpieza, servicios.<br><div class="transport"><span>🚶</span>Caminando, <span>⛴️</span>Barco, <span>✈️</span>Avión</div></div>`
+  },
+  "addis_ababa-dubai": {
+    origin: [9.1450, 40.4897],
+    destination: [25.276987, 55.296249],
+    label: "Addis Abeba (Etiopía) → Dubái (EAU)",
+    info: `<div class="info-extra"><strong>Contexto histórico:</strong> Migración etíope para hotelería.<br><strong>Población migrante:</strong> Miles de trabajadores.<br><strong>Riesgos:</strong> Vulnerabilidad laboral, explotación.<br><div class="transport"><span>🚶</span>Caminando, <span>⛴️</span>Barco, <span>✈️</span>Avión</div></div>`
+  }
+};
+
+const resultDiv = document.getElementById("result");
+let drawnLine = null;
+
+// Íconos personalizados
+const originIcon = L.icon({
+  iconUrl: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png',
+  iconSize: [32, 32],
+  iconAnchor: [16, 32]
+});
+const destIcon = L.icon({
+  iconUrl: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
+  iconSize: [32, 32],
+  iconAnchor: [16, 32]
+});
+
+// Crear marcadores
+const markers = {};
+Object.keys(routes).forEach(key => {
+  const r = routes[key];
+  const originMarker = L.marker(r.origin, {icon: originIcon}).addTo(map).bindPopup(r.label);
+  const destMarker = L.marker(r.destination, {icon: destIcon}).addTo(map).bindPopup(r.label);
+  markers[key] = {originMarker, destMarker};
+  originMarker.on('click', () => showRoute(key));
+  destMarker.on('click', () => showRoute(key));
+});
+
+function showRoute(key){
+  const r = routes[key];
+  if(drawnLine){ map.removeLayer(drawnLine); }
+  drawnLine = L.polyline([r.origin, r.destination], {
+    color: "#007f8a", weight: 4, dashArray: "8,6"
+  }).addTo(map);
+
+  const km = getDistanceKm(r.origin, r.destination).toFixed(1);
+  resultDiv.style.display = "block";
+  resultDiv.innerHTML = `
+    <h3>${r.label}</h3>
+    <p><strong>Distancia aproximada:</strong> ${km} km</p>
+    <p><strong>Caminando:</strong> ${(km/5).toFixed(1)} h</p>
+    <p><strong>En barco:</strong> ${(km/30).toFixed(1)} h</p>
+    <p><strong>En avión:</strong> ${(km/800).toFixed(1)} h</p>
+    ${r.info}
+  `;
+  document.getElementById("route").value = key;
+}
+
+function selectRoute(){
+  const key = document.getElementById("route").value;
+  if(!key){ alert("Selecciona una ruta."); return; }
+  showRoute(key);
+}
+
+function getDistanceKm(c1, c2){
+  const R = 6371;
+  const dLat = (c2[0]-c1[0]) * Math.PI / 180;
+  const dLon = (c2[1]-c1[1]) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(c1[0]*Math.PI/180) *
+            Math.cos(c2[0]*Math.PI/180) *
+            Math.sin(dLon/2)**2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R * c;
+}
+</script>
+</body>
+</html>
